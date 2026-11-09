@@ -56,10 +56,17 @@ describe("navbar docks to the top edge on scroll", () => {
     // (--nav-bottom), so docking just moves the bar up by --nav-edge.
     const floating = ruleBody(navbarCss, FLOATING);
     const docked = ruleBody(navbarCss, DOCKED);
-    for (const side of ["top", "left", "right"]) {
+    // The floating bar's top also clears the iPhone status bar
+    // (--nav-safe-top, see the safe-area test below).
+    expect(floating).toMatch(
+      /\btop:\s*calc\(var\(--nav-safe-top\)\s*\+\s*var\(--nav-edge\)\)/
+    );
+    for (const side of ["left", "right"]) {
       expect(floating).toMatch(
         new RegExp(`\\b${side}:\\s*var\\(--nav-edge\\)`)
       );
+    }
+    for (const side of ["top", "left", "right"]) {
       expect(docked).toMatch(new RegExp(`\\b${side}:\\s*0\\b`));
     }
     expect(docked).toMatch(/border-radius:\s*0\b/);
@@ -68,8 +75,17 @@ describe("navbar docks to the top edge on scroll", () => {
         new RegExp(`border-${side}-color:\\s*transparent`)
       );
     }
-    expect(docked).not.toMatch(/\b(?:min-|max-)?height\s*:/);
-    expect(docked).not.toMatch(/\bpadding[a-z-]*\s*:/);
+    // Docked may only grow by the status-bar inset, padded so the contents
+    // keep their place (0 outside an iPhone PWA, i.e. no change at all).
+    for (const m of docked.matchAll(/\b((?:min-|max-)?height)\s*:([^;]*);/g)) {
+      expect(m[2], m[1]).toMatch(
+        /^\s*calc\(var\(--nav-safe-top\)\s*\+\s*var\(--nav-height\)\)/
+      );
+    }
+    for (const m of docked.matchAll(/\b(padding[a-z-]*)\s*:([^;]*);/g)) {
+      expect(m[1]).toBe("padding-top");
+      expect(m[2]).toMatch(/^\s*var\(--nav-safe-top\)/);
+    }
   });
 
   it("the scroll handler toggles with force, never add/remove", () => {
@@ -92,7 +108,18 @@ describe("navbar size and the page under it", () => {
     expect(tokensCss).toMatch(/--nav-edge:\s*12px/);
     expect(tokensCss).toMatch(/--nav-height:\s*72px/);
     expect(tokensCss).toMatch(
-      /--nav-bottom:\s*calc\(var\(--nav-edge\)\s*\+\s*var\(--nav-height\)\)/
+      /--nav-bottom:\s*calc\(var\(--nav-safe-top\)\s*\+\s*var\(--nav-edge\)\s*\+\s*var\(--nav-height\)\)/
+    );
+  });
+
+  it("the bar clears the iPhone status bar in the installed PWA", () => {
+    // WHY: index.html sets viewport-fit=cover and the black-translucent
+    // status bar, so the standalone app draws under the clock / Dynamic
+    // Island. Without the top inset the bar sat behind it and iOS took every
+    // tap there: the navbar was cut off and unclickable.
+    expect(indexHtml).toMatch(/viewport-fit=cover/);
+    expect(tokensCss).toMatch(
+      /--nav-safe-top:\s*env\(safe-area-inset-top,\s*0px\)/
     );
   });
 

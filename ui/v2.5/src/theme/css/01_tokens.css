@@ -149,7 +149,12 @@ body.stash-liquid-glass {
        src/index.scss) is offset from that line. */
     --nav-edge: 12px;
     --nav-height: 72px;
-    --nav-bottom: calc(var(--nav-edge) + var(--nav-height));
+    /* The installed iPhone PWA runs under the status bar (index.html:
+       viewport-fit=cover + black-translucent), so the top inset is part of
+       where the bar starts. 0 everywhere else. Without it the bar sat behind
+       the clock / Dynamic Island, where iOS takes the taps. */
+    --nav-safe-top: env(safe-area-inset-top, 0px);
+    --nav-bottom: calc(var(--nav-safe-top) + var(--nav-edge) + var(--nav-height));
     --nav-btn-size: 42px;
     --nav-icon-size: 20px;
     --nav-gap: 0.2rem;

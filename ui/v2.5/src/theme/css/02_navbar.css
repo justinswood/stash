@@ -61,7 +61,7 @@ body.stash-liquid-glass nav.top-nav {
    `order:` rules in section 3. */
 body.stash-liquid-glass nav.top-nav.navbar {
     position: fixed !important;
-    top: var(--nav-edge) !important;
+    top: calc(var(--nav-safe-top) + var(--nav-edge)) !important;
     left: var(--nav-edge) !important;
     right: var(--nav-edge) !important;
     bottom: auto !important;
@@ -98,9 +98,16 @@ body.stash-liquid-glass nav.top-nav.navbar {
    design's full-width variant: it runs to the top and side edges, with no
    radius and only its bottom border. The 1px side and top borders stay,
    transparent, so the box does not change size. The bar keeps its height: it
-   moves up by --nav-edge, and what sits below it stays where it is. */
+   moves up by --nav-edge, and what sits below it stays where it is.
+   Under an iPhone status bar (--nav-safe-top) the docked bar grows up behind
+   it by that inset, padded so its contents stay below it: otherwise content
+   would scroll through the strip under the clock. */
 body.stash-liquid-glass.refract-nav-docked nav.top-nav.navbar {
     top: 0 !important;
+    height: calc(var(--nav-safe-top) + var(--nav-height)) !important;
+    min-height: calc(var(--nav-safe-top) + var(--nav-height)) !important;
+    max-height: calc(var(--nav-safe-top) + var(--nav-height)) !important;
+    padding-top: var(--nav-safe-top) !important;
     left: 0 !important;
     right: 0 !important;
     border-radius: 0 !important;
