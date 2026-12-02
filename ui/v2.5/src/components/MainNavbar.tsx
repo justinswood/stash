@@ -32,7 +32,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { baseURL } from "src/core/createClient";
 import { PatchComponent } from "src/patch";
-import { mutateMetadataScan } from "src/core/StashService";
+import {
+  mutateMetadataAutoTag,
+  mutateMetadataCleanUpTitles,
+  mutateMetadataScan,
+} from "src/core/StashService";
 import { useFindSavedFilters } from "src/core/StashService";
 import { useToast } from "src/hooks/Toast";
 import { withoutTypename } from "src/utils/data";
@@ -504,6 +508,48 @@ export const MainNavbar: React.FC = () => {
     }
   }
 
+  // Same defaults as Settings > Tasks > Auto Tag: the saved UI task
+  // defaults, then the system defaults, then every performer/studio/tag.
+  async function runAutoTag() {
+    try {
+      const uiAutoTagDefaults = configuration?.ui?.taskDefaults
+        ?.autoTag as GQL.AutoTagMetadataInput | undefined;
+      const autoTagInput = uiAutoTagDefaults
+        ? uiAutoTagDefaults
+        : configuration?.defaults?.autoTag
+        ? withoutTypename(configuration.defaults.autoTag)
+        : { performers: ["*"], studios: ["*"], tags: ["*"] };
+
+      await mutateMetadataAutoTag(autoTagInput);
+      Toast.success(
+        intl.formatMessage(
+          { id: "config.tasks.added_job_to_queue" },
+          { operation_name: intl.formatMessage({ id: "actions.auto_tag" }) }
+        )
+      );
+    } catch (e) {
+      Toast.error(e);
+    }
+  }
+
+  async function runCleanUpTitles() {
+    try {
+      await mutateMetadataCleanUpTitles();
+      Toast.success(
+        intl.formatMessage(
+          { id: "config.tasks.added_job_to_queue" },
+          {
+            operation_name: intl.formatMessage({
+              id: "actions.cleanup_titles",
+            }),
+          }
+        )
+      );
+    } catch (e) {
+      Toast.error(e);
+    }
+  }
+
   const stashes = configuration?.general.stashes ?? [];
 
   const debouncedSearchPerformers = useDebounce(async (value: string) => {
@@ -695,19 +741,33 @@ export const MainNavbar: React.FC = () => {
             <NavIcon name="recent" />
           </Button>
         </NavLink>
-        <NavLink
-          className="nav-utility nav-stats"
-          exact
-          to="/stats"
-          onClick={handleDismiss}
-        >
-          <Button
+        <Dropdown className="nav-utility nav-tasks-dropdown" drop="down">
+          <Dropdown.Toggle
+            as={Button}
             className="minimal d-flex align-items-center h-100"
-            title={intl.formatMessage({ id: "statistics" })}
+            title={intl.formatMessage({ id: "config.categories.tasks" })}
           >
-            <NavIcon name="stats" />
-          </Button>
-        </NavLink>
+            <NavIcon name="tasks" />
+          </Dropdown.Toggle>
+          <Dropdown.Menu>
+            <Dropdown.Item
+              onClick={() => {
+                handleDismiss();
+                runAutoTag();
+              }}
+            >
+              <FormattedMessage id="actions.auto_tag" />
+            </Dropdown.Item>
+            <Dropdown.Item
+              onClick={() => {
+                handleDismiss();
+                runCleanUpTitles();
+              }}
+            >
+              <FormattedMessage id="actions.cleanup_titles" />
+            </Dropdown.Item>
+          </Dropdown.Menu>
+        </Dropdown>
         <Dropdown className="nav-utility nav-scan-dropdown" drop="down">
           <Dropdown.Toggle
             as={Button}

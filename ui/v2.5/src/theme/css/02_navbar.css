@@ -188,7 +188,7 @@ body.stash-liquid-glass nav.top-nav .navbar-collapse > .navbar-nav > [data-rb-ev
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-recents          { order: 1; }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown    { order: 2; }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .st-light-toggle-nav  { order: 3; }
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-stats            { order: 4; }
+body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-tasks-dropdown   { order: 4; }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > :has([title="Help"]),
 body.stash-liquid-glass nav.top-nav .navbar-buttons > button.nav-utility[title="Help"] { order: 60; }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > :has(.donate),
@@ -403,7 +403,7 @@ body.stash-liquid-glass nav.top-nav .navbar-buttons {
 }
 /* Wrappers: a 42px cell each. The avatar and search size themselves. */
 body.stash-liquid-glass nav.top-nav .navbar-buttons > a.nav-utility,
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown,
+body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown),
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .gs-trigger,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > button.btn {
     display: inline-flex !important;
@@ -418,11 +418,11 @@ body.stash-liquid-glass nav.top-nav .navbar-buttons > button.btn {
     margin: 0 !important;
 }
 
-/* The icon buttons: Recent, Storage, Theme, Stats, plus any plugin button
+/* The icon buttons: Recent, Storage, Theme, Tasks, plus any plugin button
    that did not style itself (13_plugins.css does, by id). 42px, radius 10,
    transparent, muted icon; hover fills. New is the same shape, tinted. */
 body.stash-liquid-glass nav.top-nav .navbar-buttons > a.nav-utility > button,
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown > button.dropdown-toggle,
+body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown) > button.dropdown-toggle,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .gs-trigger,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > button.btn,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > div > a[href$="/new"] > button {
@@ -448,22 +448,22 @@ body.stash-liquid-glass nav.top-nav .navbar-buttons > div > a[href$="/new"] > bu
     transition: background 20ms ease-in, color 20ms ease-in !important;
 }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > a.nav-utility > button:hover,
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown > button.dropdown-toggle:hover,
+body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown) > button.dropdown-toggle:hover,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .gs-trigger:hover,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > button.btn:hover {
     background: var(--nb-hover) !important;
     color: var(--nb-text) !important;
 }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > a.nav-utility > button:focus-visible,
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown > button.dropdown-toggle:focus-visible,
+body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown) > button.dropdown-toggle:focus-visible,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .gs-trigger:focus-visible,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > button.btn:focus-visible,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > div > a[href$="/new"] > button:focus-visible {
     outline: 2px solid var(--nb-accent) !important;
     outline-offset: 2px !important;
 }
-/* The scan menu is open: keep its button lit. */
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown.show > button.dropdown-toggle {
+/* The scan or tasks menu is open: keep its button lit. */
+body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown).show > button.dropdown-toggle {
     background: var(--nb-hover) !important;
     color: var(--nb-text) !important;
 }
@@ -475,14 +475,14 @@ body.stash-liquid-glass nav.top-nav .navbar-buttons > a.nav-utility:is(.active, 
 }
 /* Icons in these buttons: 20px (the token). */
 body.stash-liquid-glass nav.top-nav .navbar-buttons > a.nav-utility > button svg,
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown > button svg,
+body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown) > button svg,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > button.btn svg,
 body.stash-liquid-glass nav.top-nav .navbar-buttons > .gs-trigger svg {
     width: var(--nav-icon-size) !important;
     height: var(--nav-icon-size) !important;
 }
-/* Scan: Stash's own rule hides the caret; keep it hidden. */
-body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown > .dropdown-toggle::after {
+/* Scan / Tasks: Stash's own rule hides the caret; keep it hidden. */
+body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown) > .dropdown-toggle::after {
     display: none !important;
 }
 
@@ -905,7 +905,7 @@ body.stash-liquid-glass .refract-nav-drag-clone span {
 @media (prefers-reduced-motion: reduce) {
     body.stash-liquid-glass nav.top-nav .navbar-collapse > .navbar-nav:first-child > .nav-link :is(a.btn, button.dropdown-toggle),
     body.stash-liquid-glass nav.top-nav .navbar-buttons > a.nav-utility > button,
-    body.stash-liquid-glass nav.top-nav .navbar-buttons > .nav-scan-dropdown > button.dropdown-toggle,
+    body.stash-liquid-glass nav.top-nav .navbar-buttons > :is(.nav-scan-dropdown, .nav-tasks-dropdown) > button.dropdown-toggle,
     body.stash-liquid-glass nav.top-nav .navbar-buttons > button.btn,
     body.stash-liquid-glass nav.top-nav .navbar-buttons > div > a[href$="/new"] > button {
         transition: none !important;

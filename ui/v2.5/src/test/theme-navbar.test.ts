@@ -155,7 +155,7 @@ describe("navbar size and the page under it", () => {
 describe("navbar markup hooks", () => {
   it.each([
     "nav-recents",
-    "nav-stats",
+    "nav-tasks-dropdown",
     "nav-account",
     "nav-avatar",
     "navbar-search-kbd",
