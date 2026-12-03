@@ -1,6 +1,9 @@
 package job
 
-import "sync"
+import (
+	"sync"
+	"time"
+)
 
 // ProgressIndefinite is the special percent value to indicate that the
 // percent progress is not known.
@@ -17,6 +20,11 @@ type Progress struct {
 
 	mutex   sync.Mutex
 	updater *updater
+
+	// estimator, when set, supplies an estimated end time and a
+	// time-weighted percent. See Estimator.
+	estimator *Estimator
+	end       *time.Time
 }
 
 type task struct {
@@ -29,7 +37,7 @@ func (p *Progress) updated() {
 		details = append(details, t.description)
 	}
 
-	p.updater.updateProgress(p.percent, details)
+	p.updater.updateProgress(p.percent, p.end, details)
 }
 
 // Indefinite sets the progress to an indefinite amount.
@@ -95,6 +103,10 @@ func (p *Progress) calculatePercent() {
 		}
 	}
 
+	if p.estimator != nil {
+		p.end, p.percent = p.estimator.estimate(p.total, p.defined)
+	}
+
 	p.updated()
 }
 
@@ -121,10 +133,54 @@ func (p *Progress) Increment() {
 	p.mutex.Lock()
 	defer p.mutex.Unlock()
 
+	if p.estimator != nil {
+		p.estimator.mainCompleted()
+	}
+
 	if !p.defined || p.total <= 0 || p.processed < p.total {
 		p.processed++
 		p.calculatePercent()
 	}
+}
+
+// UseEstimator makes the job report an estimated end time and a
+// time-weighted percent. Units counted with AddTotal / Increment are the
+// cheap, numerous "main" work; AddKindTotal / KindDone count the expensive
+// "side" work run on sideWorkers workers. See Estimator.
+func (p *Progress) UseEstimator(sideWorkers int, sideInline bool) {
+	p.mutex.Lock()
+	defer p.mutex.Unlock()
+
+	p.estimator = NewEstimator(sideWorkers, sideInline)
+}
+
+// AddKindTotal adds n units of side work of the given kind to the total.
+// Without an estimator it is the same as AddTotal.
+func (p *Progress) AddKindTotal(kind string, n int) {
+	p.mutex.Lock()
+	defer p.mutex.Unlock()
+
+	if p.estimator != nil {
+		p.estimator.kindAdded(kind, n)
+	}
+	p.total += n
+	p.calculatePercent()
+}
+
+// KindDone records one unit of side work of the given kind finished after
+// taking d. Without an estimator it is the same as Increment.
+func (p *Progress) KindDone(kind string, d time.Duration) {
+	p.mutex.Lock()
+	defer p.mutex.Unlock()
+
+	if p.estimator != nil {
+		p.estimator.kindCompleted(kind, d)
+	}
+
+	if !p.defined || p.total <= 0 || p.processed < p.total {
+		p.processed++
+	}
+	p.calculatePercent()
 }
 
 // AddProcessed increments the number of processed work units by the provided

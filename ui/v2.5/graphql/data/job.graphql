@@ -4,6 +4,7 @@ fragment JobData on Job {
   subTasks
   description
   progress
+  estimatedEnd
   startTime
   endTime
   addTime

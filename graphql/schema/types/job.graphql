@@ -13,6 +13,8 @@ type Job {
   subTasks: [String!]
   description: String!
   progress: Float
+  "Predicted finish time, for jobs that estimate one (currently scans); null while there is no estimate"
+  estimatedEnd: Time
   startTime: Time
   endTime: Time
   addTime: Time!

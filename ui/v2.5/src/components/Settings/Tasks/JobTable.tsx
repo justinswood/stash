@@ -25,6 +25,7 @@ type JobFragment = Pick<
   | "subTasks"
   | "description"
   | "progress"
+  | "estimatedEnd"
   | "error"
   | "startTime"
 >;
@@ -54,12 +55,31 @@ const Task: React.FC<IJob> = ({ job }) => {
   const [className, setClassName] = useState("");
   const progressHistory = useRef<Array<{ time: number; progress: number }>>([]);
   const lastJobId = useRef(job.id);
+  // Last finish time the server estimated. Kept through a brief gap in the
+  // server's estimate (a new kind of work not yet timed) so the ETA does not
+  // drop to the client-side fallback and swing.
+  const serverEnd = useRef<number | undefined>(undefined);
+  const [, setTick] = useState(0);
 
   // Reset history when job changes
   if (job.id !== lastJobId.current) {
     progressHistory.current = [];
+    serverEnd.current = undefined;
     lastJobId.current = job.id;
   }
+
+  if (job.estimatedEnd) {
+    serverEnd.current = new Date(job.estimatedEnd).valueOf();
+  }
+
+  // A server estimate is a fixed finish time, so the ETA counts down between
+  // updates instead of sitting still and then jumping.
+  const counting = job.status === GQL.JobStatus.Running && !!serverEnd.current;
+  useEffect(() => {
+    if (!counting) return;
+    const timer = setInterval(() => setTick((t) => t + 1), 1000);
+    return () => clearInterval(timer);
+  }, [counting]);
 
   // Record progress snapshots
   useEffect(() => {
@@ -182,8 +202,26 @@ const Task: React.FC<IJob> = ({ job }) => {
   }
 
   function maybeRenderETA() {
+    if (job.status !== GQL.JobStatus.Running) return;
+
+    // Server-side estimate (scans): built from the work actually left, by
+    // kind, so it is not fooled by thousands of quick file checks counting
+    // the same as a few slow sprite generations. See pkg/job/eta.go.
+    if (serverEnd.current !== undefined) {
+      const left = serverEnd.current - Date.now();
+      return (
+        <span className="job-eta">
+          <FormattedMessage id="eta" />:{" "}
+          {left > 0 ? (
+            formatDuration(left)
+          ) : (
+            <FormattedMessage id="eta_finishing" />
+          )}
+        </span>
+      );
+    }
+
     if (
-      job.status !== GQL.JobStatus.Running ||
       job.progress === null ||
       job.progress === undefined ||
       job.progress < MIN_PROGRESS_FOR_ETA
@@ -232,7 +270,7 @@ const Task: React.FC<IJob> = ({ job }) => {
         <div>
           {/* eslint-disable react/no-array-index-key */}
           {(job.subTasks ?? []).map((t, i) => (
-            <div className="job-subtask" key={i}>
+            <div className="job-subtask" key={i} title={t}>
               {t}
             </div>
           ))}

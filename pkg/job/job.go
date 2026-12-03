@@ -55,11 +55,14 @@ type Job struct {
 	Details     []string
 	Description string
 	// Progress in terms of 0 - 1.
-	Progress  float64
-	StartTime *time.Time
-	EndTime   *time.Time
-	AddTime   time.Time
-	Error     *string
+	Progress float64
+	// EstimatedEnd is when the job is predicted to finish, for jobs that
+	// use an Estimator; nil when there is no estimate.
+	EstimatedEnd *time.Time
+	StartTime    *time.Time
+	EndTime      *time.Time
+	AddTime      time.Time
+	Error        *string
 
 	outerCtx   context.Context
 	exec       JobExec

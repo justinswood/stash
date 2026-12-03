@@ -56,14 +56,15 @@ func (r *queryResolver) FindJob(ctx context.Context, input FindJobInput) (*Job, 
 
 func jobToJobModel(j job.Job) *Job {
 	ret := &Job{
-		ID:          strconv.Itoa(j.ID),
-		Status:      JobStatus(j.Status),
-		Description: j.Description,
-		SubTasks:    j.Details,
-		StartTime:   j.StartTime,
-		EndTime:     j.EndTime,
-		AddTime:     j.AddTime,
-		Error:       j.Error,
+		ID:           strconv.Itoa(j.ID),
+		Status:       JobStatus(j.Status),
+		Description:  j.Description,
+		SubTasks:     j.Details,
+		EstimatedEnd: j.EstimatedEnd,
+		StartTime:    j.StartTime,
+		EndTime:      j.EndTime,
+		AddTime:      j.AddTime,
+		Error:        j.Error,
 	}
 
 	if j.Progress != -1 {

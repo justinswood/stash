@@ -392,11 +392,12 @@ func (u *updater) notifyUpdate() {
 	u.updateTimer = nil
 }
 
-func (u *updater) updateProgress(progress float64, details []string) {
+func (u *updater) updateProgress(progress float64, end *time.Time, details []string) {
 	u.m.mutex.Lock()
 	defer u.m.mutex.Unlock()
 
 	u.job.Progress = progress
+	u.job.EstimatedEnd = end
 	u.job.Details = details
 
 	if time.Since(u.lastUpdate) < u.m.updateThrottleLimit {

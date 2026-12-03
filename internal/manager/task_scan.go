@@ -58,6 +58,11 @@ func (j *ScanJob) Execute(ctx context.Context, progress *job.Progress) error {
 	const taskQueueSize = 200000
 	taskQueue := job.NewTaskQueue(ctx, progress, taskQueueSize, cfg.GetParallelTasksWithAutoDetection())
 
+	// Generation tasks take minutes where checking a file takes milliseconds,
+	// so the ETA and percent are estimated by kind of work (pkg/job/eta.go)
+	// rather than by counting every unit as equal.
+	progress.UseEstimator(cfg.GetParallelTasksWithAutoDetection(), cfg.GetSequentialScanning())
+
 	var minModTime time.Time
 	if j.input.Filter != nil && j.input.Filter.MinModTime != nil {
 		minModTime = *j.input.Filter.MinModTime
@@ -445,15 +450,14 @@ func (g *imageGenerators) Generate(ctx context.Context, i *models.Image, f model
 	// avoid adding a task if the file isn't a video file
 	_, isVideo := f.(*models.VideoFile)
 	if isVideo && t.ScanGenerateClipPreviews {
-		progress.AddTotal(1)
+		progress.AddKindTotal("clip_preview", 1)
 		previewsFn := func(ctx context.Context) {
 			taskPreview := GenerateClipPreviewTask{
 				Image:     ii,
 				Overwrite: overwrite,
 			}
 
-			taskPreview.Start(ctx)
-			progress.Increment()
+			runTimed(progress, "clip_preview", func() { taskPreview.Start(ctx) })
 		}
 
 		if g.sequentialScanning {
@@ -486,15 +490,14 @@ func (g *sceneGenerators) Generate(ctx context.Context, s *models.Scene, f *mode
 	mgr := GetInstance()
 
 	if t.ScanGenerateSprites {
-		progress.AddTotal(1)
+		progress.AddKindTotal("sprite", 1)
 		spriteFn := func(ctx context.Context) {
 			taskSprite := GenerateSpriteTask{
 				Scene:               *s,
 				Overwrite:           overwrite,
 				fileNamingAlgorithm: g.fileNamingAlgorithm,
 			}
-			taskSprite.Start(ctx)
-			progress.Increment()
+			runTimed(progress, "sprite", func() { taskSprite.Start(ctx) })
 		}
 
 		if g.sequentialScanning {
@@ -505,7 +508,7 @@ func (g *sceneGenerators) Generate(ctx context.Context, s *models.Scene, f *mode
 	}
 
 	if t.ScanGeneratePhashes {
-		progress.AddTotal(1)
+		progress.AddKindTotal("phash", 1)
 		phashFn := func(ctx context.Context) {
 			taskPhash := GeneratePhashTask{
 				repository:          mgr.Repository,
@@ -513,8 +516,7 @@ func (g *sceneGenerators) Generate(ctx context.Context, s *models.Scene, f *mode
 				Overwrite:           overwrite,
 				fileNamingAlgorithm: g.fileNamingAlgorithm,
 			}
-			taskPhash.Start(ctx)
-			progress.Increment()
+			runTimed(progress, "phash", func() { taskPhash.Start(ctx) })
 		}
 
 		if g.sequentialScanning {
@@ -525,7 +527,7 @@ func (g *sceneGenerators) Generate(ctx context.Context, s *models.Scene, f *mode
 	}
 
 	if t.ScanGeneratePreviews {
-		progress.AddTotal(1)
+		progress.AddKindTotal("preview", 1)
 		previewsFn := func(ctx context.Context) {
 			options := getGeneratePreviewOptions(GeneratePreviewOptionsInput{})
 
@@ -546,8 +548,7 @@ func (g *sceneGenerators) Generate(ctx context.Context, s *models.Scene, f *mode
 				fileNamingAlgorithm: g.fileNamingAlgorithm,
 				generator:           generator,
 			}
-			taskPreview.Start(ctx)
-			progress.Increment()
+			runTimed(progress, "preview", func() { taskPreview.Start(ctx) })
 		}
 
 		if g.sequentialScanning {
@@ -558,17 +559,24 @@ func (g *sceneGenerators) Generate(ctx context.Context, s *models.Scene, f *mode
 	}
 
 	if t.ScanGenerateCovers {
-		progress.AddTotal(1)
+		progress.AddKindTotal("cover", 1)
 		g.taskQueue.Add(fmt.Sprintf("Generating cover for %s", path), func(ctx context.Context) {
 			taskCover := GenerateCoverTask{
 				repository: mgr.Repository,
 				Scene:      *s,
 				Overwrite:  overwrite,
 			}
-			taskCover.Start(ctx)
-			progress.Increment()
+			runTimed(progress, "cover", func() { taskCover.Start(ctx) })
 		})
 	}
 
 	return nil
+}
+
+// runTimed runs fn and records it as one unit of side work of the given
+// kind, with how long it took, for the scan's ETA.
+func runTimed(progress *job.Progress, kind string, fn func()) {
+	start := time.Now()
+	fn()
+	progress.KindDone(kind, time.Since(start))
 }

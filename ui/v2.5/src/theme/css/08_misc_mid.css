@@ -6467,6 +6467,18 @@ body.stash-liquid-glass .job-table.card .job .job-subtask {
     margin: 0 !important;
     padding: 0 !important;
 }
+/* Collapsed rows are a fixed 64px, so a path that wrapped to a second line
+   was cut in half. One line with an ellipsis instead; the full path is in
+   the row's tooltip and in the expanded view, which still wraps. */
+body.stash-liquid-glass .job-table.card > ul > li.job:not(.refract-job-expanded) .job-subtask {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+/* Keep the text and the bar clear of the expand chevron on the right. */
+body.stash-liquid-glass .job-table.card > ul > li.job:has(> .refract-job-chevron) > div {
+    padding-right: 2.4rem !important;
+}
 
 /* Progress bar inside a job — slim, full-width */
 body.stash-liquid-glass .job-table.card .job .progress {
