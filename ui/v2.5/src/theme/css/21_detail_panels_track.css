@@ -170,7 +170,7 @@ body.stash-liquid-glass:not(.rfx-track) :is(.scene-tabs, .image-tabs, .gallery-t
     color: var(--nb-text) !important;
     font-size: 13px !important;
 }
-/* "On" states use the bar's accent (the logo tile's purple). */
+/* "On" states use the bar's accent (the theme accent). */
 body.stash-liquid-glass:not(.rfx-track) :is(.scene-tabs, .image-tabs, .gallery-tabs):not(#rfx-track) :is(.scene-toolbar, .image-toolbar) .organized-button.organized,
 body.stash-liquid-glass:not(.rfx-track) .performer-sidebar:not(#rfx-track) .performer-sidebar-actions .btn.edit {
     background: var(--nb-accent-tint) !important;

@@ -37,13 +37,14 @@ body.stash-liquid-glass {
     --nb-text-muted: #a8a7a3;
     --nb-placeholder: #8a8984;
     --nb-menu-text: #c9c8c4;
-    /* The design's accent is this purple; the rest of the app follows the
-       theme accent (--accent). To make the bar follow it too, point these at
-       rgb(var(--accent-rgb)) and its alpha variants. */
-    --nb-accent: #9065b0;
-    --nb-accent-tint: rgba(144, 101, 176, 0.22);
-    --nb-accent-border: rgba(144, 101, 176, 0.4);
-    --nb-accent-text: #d9bfea;
+    /* Follow the Settings > Theme accent swatch (--accent*, 01_tokens.css).
+       The design's own purple (#9065b0) is only the fallback. Everything
+       styled in the navbar track look (buttons, New, focus rings, mobile
+       drawer) reads these. */
+    --nb-accent: var(--accent, #9065b0);
+    --nb-accent-tint: rgba(var(--accent-rgb, 144, 101, 176), 0.22);
+    --nb-accent-border: rgba(var(--accent-rgb, 144, 101, 176), 0.4);
+    --nb-accent-text: var(--accent-light, #d9bfea);
     --nb-border-bar: rgba(255, 255, 255, 0.09);
     --nb-border-track: rgba(255, 255, 255, 0.06);
     --nb-border-kbd: rgba(255, 255, 255, 0.14);
@@ -262,8 +263,7 @@ body.stash-liquid-glass nav.top-nav .navbar-brand > a > button {
     margin: 0 !important;
     border: 0 !important;
     border-radius: 12px !important;
-    /* The logo tile and the avatar follow the Settings > Theme accent swatch;
-       the rest of the bar keeps the design's purple (--nb-accent*). */
+    /* Follows the Settings > Theme accent swatch, like every --nb-accent*. */
     background: var(--accent, var(--nb-accent)) !important;
     color: #fff !important;
     box-shadow: none !important;
@@ -505,7 +505,7 @@ body.stash-liquid-glass nav.top-nav .navbar-buttons > div > a[href$="/new"] > bu
     color: var(--nb-accent-text) !important;
 }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > div > a[href$="/new"] > button:hover {
-    background: rgba(144, 101, 176, 0.32) !important;
+    background: rgba(var(--accent-rgb, 144, 101, 176), 0.32) !important;
     color: var(--nb-text) !important;
 }
 body.stash-liquid-glass nav.top-nav .navbar-buttons > div > a[href$="/new"] svg {

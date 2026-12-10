@@ -99,14 +99,14 @@ body.stash-liquid-glass:not(.rfx-track) #settings-menu-container ~ div .refract-
     background: var(--nb-hover) !important;
     color: var(--nb-text) !important;
 }
-/* Primary / success: the bar's accent, as the scene panel's "on" states. */
+/* Primary / success: the theme accent, as the scene panel's "on" states. */
 body.stash-liquid-glass:not(.rfx-track) :is(#settings-menu-container ~ div, .modal-content, .detail-header) .btn:is(.btn-primary, .btn-success):not(.minimal):not(.btn-link):not(#rfx-track) {
     background: var(--nb-accent-tint) !important;
     border-color: var(--nb-accent-border) !important;
     color: var(--nb-accent-text) !important;
 }
 body.stash-liquid-glass:not(.rfx-track) :is(#settings-menu-container ~ div, .modal-content, .detail-header) .btn:is(.btn-primary, .btn-success):not(.minimal):not(.btn-link):not(#rfx-track):hover:not(:disabled) {
-    background: rgba(144, 101, 176, 0.32) !important;
+    background: rgba(var(--accent-rgb, 144, 101, 176), 0.32) !important;
     color: var(--nb-text) !important;
 }
 /* Danger keeps reading as danger (the old theme painted it purple). */

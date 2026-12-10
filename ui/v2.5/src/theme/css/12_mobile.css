@@ -214,11 +214,11 @@ body.stash-liquid-glass .refract-mobile-drawer {
         margin-left: 0 !important;
     }
     body.stash-liquid-glass nav.top-nav .refract-mobile-new:hover {
-        background: rgba(144, 101, 176, 0.32);
+        background: rgba(var(--accent-rgb, 144, 101, 176), 0.32);
         color: var(--nb-text);
     }
     body.stash-liquid-glass nav.top-nav .refract-mobile-new:active {
-        background: rgba(144, 101, 176, 0.4);
+        background: rgba(var(--accent-rgb, 144, 101, 176), 0.4);
         color: var(--nb-text);
     }
     body.stash-liquid-glass nav.top-nav .refract-mobile-new svg {
