@@ -62,7 +62,10 @@ func (r *queryResolver) userUIConfig(ctx context.Context) (map[string]interface{
 	if err != nil {
 		return nil, err
 	}
-	if u == nil {
+	// ID 0 is the synthetic admin getCurrentUser returns while the database is
+	// not open (a migration is pending). There is no row to read and a
+	// transaction would panic on the nil DB, which broke the Migrate page.
+	if u == nil || u.ID == 0 {
 		return makeConfigUIResult(), nil
 	}
 

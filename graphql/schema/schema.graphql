@@ -487,6 +487,8 @@ type Mutation {
   userUpdate(input: UserUpdateInput!): User!
   "Delete a user account. Admin only. Cannot delete the last admin."
   userDestroy(id: ID!): Boolean!
+  "Set or remove an account's profile photo. Own account for anyone; another account needs MANAGE_USERS."
+  userSetImage(input: UserSetImageInput!): User!
   "Change the current user's own password (or, for admins, requires re-auth via current_password)."
   changePassword(input: ChangePasswordInput!): Boolean!
 

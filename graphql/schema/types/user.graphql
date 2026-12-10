@@ -8,6 +8,8 @@ type User {
   capabilities: [Capability!]!
   "Departures from the role preset. Empty for most accounts."
   capability_overrides: [UserCapabilityOverride!]!
+  "URL of the account's profile photo, or null when it has none."
+  image_path: String
   created_at: Time!
   updated_at: Time!
 }
@@ -123,6 +125,13 @@ input UserAPIKeyCreateInput {
   user_id: ID
   "A label to identify the key later."
   name: String!
+}
+
+input UserSetImageInput {
+  "The account to change. Defaults to the current user; another user requires MANAGE_USERS."
+  user_id: ID
+  "The photo as a base64 data URL (JPEG, PNG or WebP). Null removes it."
+  image: String
 }
 
 input ChangePasswordInput {

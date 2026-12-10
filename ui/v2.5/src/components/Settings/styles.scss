@@ -455,3 +455,30 @@
   max-width: 100%;
   min-width: 20rem;
 }
+
+// Settings > Users: profile photo column (SettingsUsersPanel UserImageCell).
+.user-image-cell {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+
+  .user-image-preview {
+    align-items: center;
+    background: rgba(var(--accent-rgb, 144, 101, 176), 0.22);
+    border: 1px solid rgba(var(--accent-rgb, 144, 101, 176), 0.4);
+    border-radius: 50%;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-weight: 700;
+    height: 38px;
+    justify-content: center;
+    overflow: hidden;
+    width: 38px;
+
+    img {
+      height: 100%;
+      object-fit: cover;
+      width: 100%;
+    }
+  }
+}

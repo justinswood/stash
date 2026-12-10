@@ -76,6 +76,7 @@ export default defineConfig(() => {
     "^/studio(/|$)": be,
     "^/group(/|$)": be,
     "^/tag(/|$)": be,
+    "^/user(/|$)": be,
     "^/gallery(/|$)": be,
     "^/downloads(/|$)": be,
     "^/plugin(/|$)": be,

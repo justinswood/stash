@@ -203,15 +203,21 @@ const searchShortcut =
     : "Ctrl K";
 
 // Avatar button and its menu. Settings and Log out live here rather than in
-// the icon row. The avatar shows the account's initial, or a person glyph when
-// there is no login (authentication disabled).
+// the icon row. The avatar shows the account's photo (Settings > Users) when it
+// has one, else its initial, or a person glyph when there is no login
+// (authentication disabled).
 const AccountMenu: React.FC<{
   username?: string;
+  imagePath?: string | null;
   loggedIn: boolean;
   onSelect: () => void;
-}> = ({ username, loggedIn, onSelect }) => {
+}> = ({ username, imagePath, loggedIn, onSelect }) => {
   const intl = useIntl();
   const label = username || intl.formatMessage({ id: "account" });
+  // Fall back to the initial if the photo fails to load.
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => setImageFailed(false), [imagePath]);
+  const showImage = !!imagePath && !imageFailed;
 
   return (
     <Dropdown className="nav-utility nav-account" drop="down">
@@ -219,11 +225,17 @@ const AccountMenu: React.FC<{
         id="nav-account-toggle"
         as="button"
         type="button"
-        className="nav-avatar"
+        className={showImage ? "nav-avatar has-image" : "nav-avatar"}
         title={label}
         aria-label={label}
       >
-        {username ? username.charAt(0).toUpperCase() : <NavIcon name="user" />}
+        {showImage ? (
+          <img src={imagePath!} alt="" onError={() => setImageFailed(true)} />
+        ) : username ? (
+          username.charAt(0).toUpperCase()
+        ) : (
+          <NavIcon name="user" />
+        )}
       </Dropdown.Toggle>
       <Dropdown.Menu alignRight>
         <LinkContainer exact to="/settings">
@@ -286,7 +298,10 @@ const CategoriesNavItem: React.FC = () => {
   const categoryTags = childData?.findTags.tags ?? [];
 
   function savedFilterUrl(f: GQL.SavedFilterDataFragment) {
-    const lfm = new ListFilterModel(GQL.FilterMode.Scenes, configuration ?? undefined);
+    const lfm = new ListFilterModel(
+      GQL.FilterMode.Scenes,
+      configuration ?? undefined
+    );
     lfm.currentPage = 1;
     lfm.searchTerm = "";
     lfm.configureFromSavedFilter(f);
@@ -483,8 +498,9 @@ export const MainNavbar: React.FC = () => {
 
   async function runScan(paths?: string[]) {
     try {
-      const uiScanDefaults = configuration?.ui?.taskDefaults
-        ?.scan as GQL.ScanMetadataInput | undefined;
+      const uiScanDefaults = configuration?.ui?.taskDefaults?.scan as
+        | GQL.ScanMetadataInput
+        | undefined;
       const scanDefaults = uiScanDefaults
         ? withoutTypename(uiScanDefaults)
         : configuration?.defaults?.scan
@@ -512,8 +528,9 @@ export const MainNavbar: React.FC = () => {
   // defaults, then the system defaults, then every performer/studio/tag.
   async function runAutoTag() {
     try {
-      const uiAutoTagDefaults = configuration?.ui?.taskDefaults
-        ?.autoTag as GQL.AutoTagMetadataInput | undefined;
+      const uiAutoTagDefaults = configuration?.ui?.taskDefaults?.autoTag as
+        | GQL.AutoTagMetadataInput
+        | undefined;
       const autoTagInput = uiAutoTagDefaults
         ? uiAutoTagDefaults
         : configuration?.defaults?.autoTag
@@ -783,7 +800,10 @@ export const MainNavbar: React.FC = () => {
                 runScan();
               }}
             >
-              <FormattedMessage id="actions.scan_all" defaultMessage="Scan All Libraries" />
+              <FormattedMessage
+                id="actions.scan_all"
+                defaultMessage="Scan All Libraries"
+              />
             </Dropdown.Item>
             {stashes.length > 0 && <Dropdown.Divider />}
             {stashes.map((stash) => (
@@ -819,6 +839,7 @@ export const MainNavbar: React.FC = () => {
         {account ? (
           <AccountMenu
             username={meData?.me?.username}
+            imagePath={meData?.me?.image_path}
             loggedIn={SessionUtils.isLoggedIn()}
             onSelect={handleDismiss}
           />

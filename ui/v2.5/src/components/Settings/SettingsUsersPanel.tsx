@@ -8,9 +8,85 @@ import {
   useUserCreateMutation,
   useUserUpdateMutation,
   useUserDestroyMutation,
+  useUserSetImageMutation,
 } from "src/core/generated-graphql";
 import { useToast } from "src/hooks/Toast";
 import { UserCapabilitiesModal } from "./UserCapabilitiesModal";
+
+// Read a picked file as a data URL. Plain FileReader, no canvas: the server
+// decodes, checks and resizes it (canvas readback is unreliable per-browser).
+function readAsDataURL(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+// Profile photo cell: the current photo (or initial), a picker and Remove.
+// The navbar avatar reads the same User object, so Apollo updates it as soon
+// as the mutation returns.
+const UserImageCell: React.FC<{ user: UserDataFragment }> = ({ user }) => {
+  const Toast = useToast();
+  const [setImage, { loading }] = useUserSetImageMutation();
+
+  async function save(image: string | null) {
+    try {
+      await setImage({ variables: { input: { user_id: user.id, image } } });
+    } catch (e) {
+      Toast.error(e);
+    }
+  }
+
+  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      await save(await readAsDataURL(file));
+    } catch (err) {
+      Toast.error(err);
+    }
+  }
+
+  const inputId = `user-image-${user.id}`;
+  return (
+    <div className="user-image-cell">
+      <span className="user-image-preview">
+        {user.image_path ? (
+          <img src={user.image_path} alt="" />
+        ) : (
+          user.username.charAt(0).toUpperCase()
+        )}
+      </span>
+      <label
+        htmlFor={inputId}
+        className={`btn btn-secondary btn-sm mb-0${loading ? " disabled" : ""}`}
+      >
+        {user.image_path ? "Change" : "Upload"}
+      </label>
+      <input
+        id={inputId}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="d-none"
+        disabled={loading}
+        onChange={onPick}
+      />
+      {user.image_path && (
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={loading}
+          onClick={() => save(null)}
+        >
+          Remove
+        </Button>
+      )}
+    </div>
+  );
+};
 
 const roleLabel: Record<UserRole, string> = {
   [UserRole.Admin]: "Admin",
@@ -143,7 +219,9 @@ export const SettingsUsersPanel: React.FC = () => {
   }
 
   async function onDelete(u: UserDataFragment) {
-    if (!window.confirm(`Delete user "${u.username}"? This cannot be undone.`)) {
+    if (
+      !window.confirm(`Delete user "${u.username}"? This cannot be undone.`)
+    ) {
       return;
     }
     try {
@@ -171,6 +249,7 @@ export const SettingsUsersPanel: React.FC = () => {
         <Table responsive striped>
           <thead>
             <tr>
+              <th>Photo</th>
               <th>Username</th>
               <th>Role</th>
               <th>Status</th>
@@ -180,6 +259,9 @@ export const SettingsUsersPanel: React.FC = () => {
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
+                <td>
+                  <UserImageCell user={u} />
+                </td>
                 <td>{u.username}</td>
                 <td>{roleLabel[u.role]}</td>
                 <td>{u.disabled ? "Disabled" : "Active"}</td>
@@ -212,7 +294,7 @@ export const SettingsUsersPanel: React.FC = () => {
             ))}
             {users.length === 0 && (
               <tr>
-                <td colSpan={4}>No users yet.</td>
+                <td colSpan={5}>No users yet.</td>
               </tr>
             )}
           </tbody>

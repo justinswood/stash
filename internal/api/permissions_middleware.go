@@ -58,6 +58,9 @@ var mutationCapabilities = map[string]models.Capability{
 	"userCreate":       models.CapManageUsers,
 	"userUpdate":       models.CapManageUsers,
 	"userDestroy":      models.CapManageUsers,
+	// Own photo for every role (like a rating, it is purely personal); the
+	// resolver requires CapManageUsers to change another account's.
+	"userSetImage": models.CapOwnViewSettings,
 
 	// instance configuration
 	"configureGeneral":   models.CapConfigure,

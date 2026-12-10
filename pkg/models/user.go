@@ -86,12 +86,16 @@ type UserReader interface {
 	FindByUsername(ctx context.Context, username string) (*User, error)
 	All(ctx context.Context) ([]*User, error)
 	Count(ctx context.Context) (int, error)
+	GetImage(ctx context.Context, userID int) ([]byte, error)
+	HasImage(ctx context.Context, userID int) (bool, error)
 }
 
 type UserWriter interface {
 	Create(ctx context.Context, obj *User) error
 	Update(ctx context.Context, obj *User) error
 	Destroy(ctx context.Context, id int) error
+	UpdateImage(ctx context.Context, userID int, image []byte) error
+	DestroyImage(ctx context.Context, userID int) error
 }
 
 type UserReaderWriter interface {

@@ -37,3 +37,9 @@ mutation UserCapabilitiesSet($input: UserCapabilitiesSetInput!) {
     ...UserCapabilityData
   }
 }
+
+mutation UserSetImage($input: UserSetImageInput!) {
+  userSetImage(input: $input) {
+    ...UserData
+  }
+}

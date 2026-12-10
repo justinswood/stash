@@ -38,7 +38,7 @@ const (
 	cacheSizeEnv = "STASH_SQLITE_CACHE_SIZE"
 )
 
-var appSchemaVersion uint = 86
+var appSchemaVersion uint = 87
 
 //go:embed migrations/*.sql
 var migrationsBox embed.FS
@@ -159,7 +159,7 @@ func NewDatabase() *Database {
 		SavedFilter:    NewSavedFilterStore(),
 		UserUIConfig:   NewUserUIConfigStore(),
 		ShareLink:      NewShareLinkStore(),
-		User:           NewUserStore(),
+		User:           NewUserStore(blobStore),
 		UserAPIKey:     NewUserAPIKeyStore(),
 		UserCapability: NewUserCapabilityStore(),
 		UserGroup:      NewUserGroupStore(),

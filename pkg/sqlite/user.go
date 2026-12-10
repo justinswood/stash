@@ -10,6 +10,7 @@ import (
 	"github.com/doug-martin/goqu/v9"
 	"github.com/doug-martin/goqu/v9/exp"
 	"github.com/jmoiron/sqlx"
+	"gopkg.in/guregu/null.v4/zero"
 
 	"github.com/stashapp/stash/pkg/models"
 )
@@ -29,6 +30,11 @@ type userRow struct {
 	Disabled     bool            `db:"disabled"`
 	CreatedAt    time.Time       `db:"created_at"`
 	UpdatedAt    time.Time       `db:"updated_at"`
+
+	// Scanned only so SELECT * still maps; never written through the row.
+	// Create and Update must leave the avatar alone, so the column is skipped
+	// on both: it is written only by UpdateImage / DestroyImage.
+	ImageBlob zero.String `db:"image_blob" goqu:"skipinsert,skipupdate"`
 }
 
 func (r *userRow) fromUser(o models.User) {
@@ -56,16 +62,57 @@ func (r *userRow) resolve() *models.User {
 type UserStore struct {
 	repository
 	tableMgr *table
+	blobs    blobJoinQueryBuilder
 }
 
-func NewUserStore() *UserStore {
+const userImageBlobColumn = "image_blob"
+
+func NewUserStore(blobStore *BlobStore) *UserStore {
 	return &UserStore{
 		repository: repository{
 			tableName: usersTable,
 			idColumn:  idColumn,
 		},
 		tableMgr: usersTableMgr,
+		blobs: blobJoinQueryBuilder{
+			blobStore: blobStore,
+			joinTable: usersTable,
+		},
 	}
+}
+
+func (qb *UserStore) GetImage(ctx context.Context, userID int) ([]byte, error) {
+	return qb.blobs.GetImage(ctx, userID, userImageBlobColumn)
+}
+
+func (qb *UserStore) HasImage(ctx context.Context, userID int) (bool, error) {
+	return qb.blobs.HasImage(ctx, userID, userImageBlobColumn)
+}
+
+// UpdateImage stores the account's photo and bumps updated_at. The image URL
+// carries ?t=<updated_at> and is served immutable, so a blob write that left
+// the row's timestamp alone would never reach a browser that had the old one.
+func (qb *UserStore) UpdateImage(ctx context.Context, userID int, image []byte) error {
+	if err := qb.blobs.UpdateImage(ctx, userID, userImageBlobColumn, image); err != nil {
+		return err
+	}
+	return qb.touch(ctx, userID)
+}
+
+// DestroyImage removes the account's photo and bumps updated_at (see UpdateImage).
+func (qb *UserStore) DestroyImage(ctx context.Context, userID int) error {
+	if err := qb.blobs.DestroyImage(ctx, userID, userImageBlobColumn); err != nil {
+		return err
+	}
+	return qb.touch(ctx, userID)
+}
+
+func (qb *UserStore) touch(ctx context.Context, userID int) error {
+	q := dialect.Update(qb.table()).Prepared(true).
+		Set(goqu.Record{"updated_at": time.Now()}).
+		Where(qb.tableMgr.byID(userID))
+	_, err := exec(ctx, q)
+	return err
 }
 
 func (qb *UserStore) table() exp.IdentifierExpression {
