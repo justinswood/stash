@@ -664,10 +664,9 @@ body.stash-liquid-glass nav.top-nav .nav-account .nav-avatar svg {
     height: 18px !important;
 }
 /* A profile photo (Settings > Users) replaces the initial and fills the circle;
-   the accent ring stays as its border. */
-body.stash-liquid-glass nav.top-nav .nav-account .nav-avatar.has-image {
-    overflow: hidden;
-}
+   the accent ring stays as its border. The img rounds itself: do NOT put
+   overflow: hidden on .nav-avatar, it clips the tasks-running ring below,
+   which is drawn 5px outside the circle. */
 body.stash-liquid-glass nav.top-nav .nav-account .nav-avatar.has-image img {
     display: block;
     width: 100%;
@@ -690,7 +689,7 @@ body.stash-liquid-glass.refract-tasks-running nav.top-nav .nav-account .nav-avat
     position: absolute;
     inset: -5px;
     border: 2px solid transparent;
-    border-top-color: var(--accent-light, var(--nb-accent-text));
+    border-top-color: var(--accent, var(--nb-accent));
     border-radius: 50%;
     pointer-events: none;
     animation: refract-nav-ring 1s linear infinite;
@@ -698,7 +697,7 @@ body.stash-liquid-glass.refract-tasks-running nav.top-nav .nav-account .nav-avat
 @media (prefers-reduced-motion: reduce) {
     body.stash-liquid-glass.refract-tasks-running nav.top-nav .nav-account .nav-avatar::before {
         animation: none;
-        border-color: var(--accent-light, var(--nb-accent-text));
+        border-color: var(--accent, var(--nb-accent));
         opacity: 0.6;
     }
 }
