@@ -1293,6 +1293,20 @@ body.stash-liquid-glass span.paginationIndex.refract-scene-stats > .refract-stat
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+/* Stat tiles refract.js builds inside the overlay. This is the compact
+   one-line form (mobile, < 768px): "Scenes 19,965  Runtime …". On /scenes at
+   >= 768px they are restyled as stat tiles further down. */
+body.stash-liquid-glass .refract-stats-overlay > .refract-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+}
+body.stash-liquid-glass .refract-stats-overlay > .refract-stat + .refract-stat {
+    margin-left: 0.8em;
+}
+body.stash-liquid-glass .refract-stats-overlay .refract-stat-label {
+    opacity: 0.7;
+}
 
 /* ───────────────────────────────────────────────────────────────────
    Scenes list: relocate the totals summary to the TOP-RIGHT of the grid.
@@ -1353,51 +1367,69 @@ body.stash-liquid-glass .pagination-index-container > .pagination {
            justify-content:flex-end lands the text inset from the edge with
            no overflow. */
         --refract-stats-inset: 0.85rem;
-        margin: -0.85rem 0 0.05rem 0 !important;
+        /* Clear of the toolbar above (the pill is 46px tall, the old caption
+           ~25px, so the old -0.85rem pull-up made them touch). */
+        margin: 0.25rem 0 0.75rem 0 !important;
         padding: 0 var(--refract-stats-inset) 0 0 !important;
         /* It's a passive label — never intercept clicks on the toolbar
            controls or cards it floats over. */
         pointer-events: none;
     }
-    /* Subtle caption, not a pill. Strip the glass-chip chrome inherited
-       from the .paginationIndex rule above (background/border/radius/blur/
-       padding) and render the totals as a small, tracked, muted caption so
-       it reads as quiet reference text rather than a UI control. Selector
-       carries .text-muted.center-text so it reliably out-specifies that
-       chip rule. Color is --text-muted + opacity (not a hardcoded faint
-       white) so it stays legible in both dark and light themes. */
+    /* Stat tiles (redesign option A): one tile per stat, a small uppercase
+       label over a 20px value, each in the navbar track style (flat
+       --nb-track, hairline border, 12px radius) like the list toolbar
+       (20_list_toolbar_track.css). refract.js builds the .refract-stat
+       tiles inside .refract-stats-overlay. The selector carries
+       .text-muted.center-text to out-specify the glass chip rule above;
+       the container itself is stripped of chrome. font-size:0 still
+       collapses Stash's native "1-40 of N" text node. */
     body.stash-liquid-glass.stash-route-scenes .sidebar-pane-content > .pagination-index-container .filter-container.text-muted.paginationIndex.center-text {
-        /* Slick accent: a gradient underline that fades from transparent up
-           to full accent at the right corner, painted as a 1.5px background
-           image. The left padding extends the underline ~3rem PAST the text
-           on the left, giving a long fade-in tail rather than a line that
-           stops at the first glyph. Resolves --accent-rgb, so it recolors
-           with the active preset. */
-        background: linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb), 0.12) 22%, rgba(var(--accent-rgb), 0.9) 100%) no-repeat right bottom / 100% 1.5px !important;
+        background: none !important;
         border: 0 !important;
         border-radius: 0 !important;
-        padding: 0 0 0.22rem 3rem !important;
+        padding: 0 !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
-        /* font-size:0 collapses Stash's native "1-40 of N" text node; the
-           overlay child below restores the caption size. The remaining text
-           props (weight/spacing/colour/opacity/tabular-nums) cascade down to
-           the overlay via inheritance, so they only need declaring once here. */
         font-size: 0 !important;
-        font-weight: 500 !important;
-        letter-spacing: 0.06em !important;
-        color: var(--text-muted) !important;
-        opacity: 0.85;
+        letter-spacing: 0 !important;
+        color: var(--nb-text, #fff) !important;
         font-variant-numeric: tabular-nums !important;
         white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
         max-width: 100% !important;
-        text-align: right !important;
-        line-height: 1.3 !important;
+        line-height: 1 !important;
     }
     body.stash-liquid-glass.stash-route-scenes .sidebar-pane-content > .pagination-index-container span.paginationIndex.refract-scene-stats > .refract-stats-overlay {
-        font-size: 0.68rem;
+        display: flex;
+        gap: 8px;
+    }
+    body.stash-liquid-glass.stash-route-scenes .refract-stats-overlay > .refract-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-width: 96px;
+        margin: 0;
+        padding: 8px 16px;
+        box-sizing: border-box;
+        background: var(--nb-track, #141414);
+        border: 1px solid var(--nb-border-track, rgba(255, 255, 255, 0.06));
+        border-radius: 12px;
+        font-family: var(--nb-font, Inter, sans-serif);
+    }
+    body.stash-liquid-glass.stash-route-scenes .refract-stats-overlay .refract-stat-label {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--nb-text-muted, #a8a7a3);
+        opacity: 1;
+    }
+    body.stash-liquid-glass.stash-route-scenes .refract-stats-overlay .refract-stat-value {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--nb-text, #fff);
     }
 }
 

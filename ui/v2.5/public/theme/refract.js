@@ -7922,7 +7922,27 @@
                 overlay.className = "refract-stats-overlay";
                 idx.appendChild(overlay);
             }
-            overlay.textContent = text;
+            /* One tile per stat (small label over the value), drawn as
+               stat tiles by the CSS. Every value goes in via textContent. */
+            overlay.textContent = "";
+            var labels = [total === "1" ? "Scene" : "Scenes", "Runtime", "Size"];
+            var kinds = ["count", "duration", "size"];
+            var vals = [total, durTxt, sizeTxt];
+            for (var k = 0; k < 3; k++) {
+                if (!vals[k]) { continue; }
+                var seg = document.createElement("span");
+                seg.className = "refract-stat refract-stat-" + kinds[k];
+                var lab = document.createElement("span");
+                lab.className = "refract-stat-label";
+                lab.textContent = labels[k];
+                var val = document.createElement("span");
+                val.className = "refract-stat-value";
+                val.textContent = vals[k];
+                seg.appendChild(lab);
+                seg.appendChild(val);
+                overlay.appendChild(seg);
+            }
+            overlay.setAttribute("aria-label", text);
             idx.dataset.stStatsSig = text;
         });
     }
