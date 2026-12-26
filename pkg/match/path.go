@@ -127,13 +127,13 @@ func regexpMatchesPath(r *regexp.Regexp, path string) int {
 	return found[len(found)-1][0]
 }
 
-func getPerformers(ctx context.Context, words []string, performerReader models.PerformerAutoTagQueryer, cache *Cache) ([]*models.Performer, error) {
+func getPerformers(ctx context.Context, words []string, performerReader models.PerformerAutoTagQueryer) ([]*models.Performer, error) {
 	performers, err := performerReader.QueryForAutoTag(ctx, words)
 	if err != nil {
 		return nil, err
 	}
 
-	swPerformers, err := getSingleLetterPerformers(ctx, cache, performerReader)
+	swPerformers, err := getSingleLetterPerformers(ctx, performerReader)
 	if err != nil {
 		return nil, err
 	}
@@ -144,7 +144,11 @@ func getPerformers(ctx context.Context, words []string, performerReader models.P
 func PathToPerformers(ctx context.Context, path string, reader models.PerformerAutoTagQueryer, cache *Cache, trimExt bool) ([]*models.Performer, error) {
 	words := getPathWords(path, trimExt)
 
-	performers, err := getPerformers(ctx, words, reader, cache)
+	if cache != nil {
+		return cache.pathToPerformers(ctx, path, words, reader)
+	}
+
+	performers, err := getPerformers(ctx, words, reader)
 	if err != nil {
 		return nil, err
 	}
@@ -179,13 +183,13 @@ func PathToPerformers(ctx context.Context, path string, reader models.PerformerA
 	return ret, nil
 }
 
-func getStudios(ctx context.Context, words []string, reader models.StudioAutoTagQueryer, cache *Cache) ([]*models.Studio, error) {
+func getStudios(ctx context.Context, words []string, reader models.StudioAutoTagQueryer) ([]*models.Studio, error) {
 	studios, err := reader.QueryForAutoTag(ctx, words)
 	if err != nil {
 		return nil, err
 	}
 
-	swStudios, err := getSingleLetterStudios(ctx, cache, reader)
+	swStudios, err := getSingleLetterStudios(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
@@ -198,7 +202,12 @@ func getStudios(ctx context.Context, words []string, reader models.StudioAutoTag
 // position in the path is returned.
 func PathToStudio(ctx context.Context, path string, reader models.StudioAutoTagQueryer, cache *Cache, trimExt bool) (*models.Studio, error) {
 	words := getPathWords(path, trimExt)
-	candidates, err := getStudios(ctx, words, reader, cache)
+
+	if cache != nil {
+		return cache.pathToStudio(ctx, path, words, reader)
+	}
+
+	candidates, err := getStudios(ctx, words, reader)
 
 	if err != nil {
 		return nil, err
@@ -230,13 +239,13 @@ func PathToStudio(ctx context.Context, path string, reader models.StudioAutoTagQ
 	return ret, nil
 }
 
-func getTags(ctx context.Context, words []string, reader models.TagAutoTagQueryer, cache *Cache) ([]*models.Tag, error) {
+func getTags(ctx context.Context, words []string, reader models.TagAutoTagQueryer) ([]*models.Tag, error) {
 	tags, err := reader.QueryForAutoTag(ctx, words)
 	if err != nil {
 		return nil, err
 	}
 
-	swTags, err := getSingleLetterTags(ctx, cache, reader)
+	swTags, err := getSingleLetterTags(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
@@ -246,7 +255,12 @@ func getTags(ctx context.Context, words []string, reader models.TagAutoTagQuerye
 
 func PathToTags(ctx context.Context, path string, reader models.TagAutoTagQueryer, cache *Cache, trimExt bool) ([]*models.Tag, error) {
 	words := getPathWords(path, trimExt)
-	tags, err := getTags(ctx, words, reader, cache)
+
+	if cache != nil {
+		return cache.pathToTags(ctx, path, words, reader)
+	}
+
+	tags, err := getTags(ctx, words, reader)
 
 	if err != nil {
 		return nil, err
