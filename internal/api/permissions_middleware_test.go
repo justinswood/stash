@@ -1,6 +1,7 @@
 package api
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stashapp/stash/pkg/models"
@@ -55,6 +56,12 @@ func TestRequiredCapabilityForMutation(t *testing.T) {
 			field: "metadataScan",
 			want:  models.CapRunTasks,
 			why:   "someone may be trusted to scan the library without being trusted to reconfigure it",
+		},
+		{
+			field: "metadataImport",
+			want:  models.CapRunTasks,
+			why: "it resets the database before importing, so falling through to " +
+				"EDIT_METADATA let any USER account wipe the library",
 		},
 		{
 			field: "execSQL",
@@ -112,6 +119,31 @@ func TestRequiredCapabilityForMutation(t *testing.T) {
 					c.field, got, c.want, c.why)
 			}
 		})
+	}
+}
+
+// TestTaskMutationsRequireRunTasks reads the schema, so a task mutation added
+// later and left out of mutationCapabilities fails here instead of silently
+// falling through to EDIT_METADATA, which every USER account holds.
+func TestTaskMutationsRequireRunTasks(t *testing.T) {
+	found := 0
+	for _, f := range NewExecutableSchema(Config{}).Schema().Mutation.Fields {
+		isTask := false
+		for _, prefix := range []string{"metadata", "migrate", "optimise", "backup", "anonymise", "stop"} {
+			isTask = isTask || strings.HasPrefix(f.Name, prefix)
+		}
+		if !isTask {
+			continue
+		}
+
+		found++
+		if got := requiredCapabilityForMutation(f.Name); got != models.CapRunTasks {
+			t.Errorf("%s runs a library task but requires %s, want %s", f.Name, got, models.CapRunTasks)
+		}
+	}
+
+	if found == 0 {
+		t.Fatal("no task mutations found in the schema; this test is checking nothing")
 	}
 }
 

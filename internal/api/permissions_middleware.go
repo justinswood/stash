@@ -101,6 +101,13 @@ var mutationCapabilities = map[string]models.Capability{
 	"exportObjects":           models.CapRunTasks,
 	"importObjects":           models.CapRunTasks,
 	"stopJob":                 models.CapRunTasks,
+	"stopAllJobs":             models.CapRunTasks,
+	"metadataExport":          models.CapRunTasks,
+	"metadataCleanUpTitles":   models.CapRunTasks,
+	"optimiseDatabase":        models.CapRunTasks,
+	"migrateHashNaming":       models.CapRunTasks,
+	// resets the database before importing
+	"metadataImport": models.CapRunTasks,
 
 	// plugins and packages
 	"configurePlugin":    models.CapManagePlugins,
