@@ -550,8 +550,11 @@ type Mutation {
   metadataGenerate(input: GenerateMetadataInput!): ID!
   "Start auto-tagging. Returns the job ID"
   metadataAutoTag(input: AutoTagMetadataInput!): ID!
-  "Clean up scene titles based on filename patterns. Returns the job ID"
-  metadataCleanUpTitles: ID!
+  """
+  Clean up scene and image titles based on filename patterns. Returns the job ID.
+  paths limits it to files under those paths; null for all files
+  """
+  metadataCleanUpTitles(paths: [String!]): ID!
   "Clean metadata. Returns the job ID"
   metadataClean(input: CleanMetadataInput!): ID!
   "Clean generated files. Returns the job ID"

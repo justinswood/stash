@@ -524,6 +524,18 @@ export const MainNavbar: React.FC = () => {
     }
   }
 
+  // The navbar's Auto Tag and CleanUp only cover the "Organized" library.
+  // Throws when there isn't one, rather than falling back to every library.
+  function getOrganizedPaths() {
+    const paths = (configuration?.general.stashes ?? [])
+      .map((s) => s.path)
+      .filter((p) => /(^|[\\/])organized[\\/]*$/i.test(p));
+    if (!paths.length) {
+      throw new Error('No library folder named "Organized" is configured');
+    }
+    return paths;
+  }
+
   // Same defaults as Settings > Tasks > Auto Tag: the saved UI task
   // defaults, then the system defaults, then every performer/studio/tag.
   async function runAutoTag() {
@@ -537,7 +549,10 @@ export const MainNavbar: React.FC = () => {
         ? withoutTypename(configuration.defaults.autoTag)
         : { performers: ["*"], studios: ["*"], tags: ["*"] };
 
-      await mutateMetadataAutoTag(autoTagInput);
+      await mutateMetadataAutoTag({
+        ...autoTagInput,
+        paths: getOrganizedPaths(),
+      });
       Toast.success(
         intl.formatMessage(
           { id: "config.tasks.added_job_to_queue" },
@@ -551,7 +566,7 @@ export const MainNavbar: React.FC = () => {
 
   async function runCleanUpTitles() {
     try {
-      await mutateMetadataCleanUpTitles();
+      await mutateMetadataCleanUpTitles(getOrganizedPaths());
       Toast.success(
         intl.formatMessage(
           { id: "config.tasks.added_job_to_queue" },

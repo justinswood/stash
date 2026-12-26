@@ -26,8 +26,8 @@ mutation MetadataAutoTag($input: AutoTagMetadataInput!) {
   metadataAutoTag(input: $input)
 }
 
-mutation MetadataCleanUpTitles {
-  metadataCleanUpTitles
+mutation MetadataCleanUpTitles($paths: [String!]) {
+  metadataCleanUpTitles(paths: $paths)
 }
 
 mutation MetadataIdentify($input: IdentifyMetadataInput!) {

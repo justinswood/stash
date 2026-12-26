@@ -15,6 +15,19 @@ import (
 
 type cleanupTitlesJob struct {
 	repository models.Repository
+	// paths limits the job to files under these paths; empty means all files
+	paths []string
+}
+
+func (j *cleanupTitlesJob) sceneFilter() *models.SceneFilterType {
+	return scene.FilterFromPaths(j.paths)
+}
+
+func (j *cleanupTitlesJob) imageFilter() *models.ImageFilterType {
+	if len(j.paths) == 0 {
+		return &models.ImageFilterType{}
+	}
+	return image.PathsFilter(j.paths)
 }
 
 var cleanupTitleHashSuffix = regexp.MustCompile(`#(\d+)$`)
@@ -44,7 +57,7 @@ func (j *cleanupTitlesJob) Execute(ctx context.Context, progress *job.Progress) 
 func (j *cleanupTitlesJob) processScenes(ctx context.Context, progress *job.Progress) int {
 	const batchSize = 1000
 	findFilter := models.BatchFindFilter(batchSize)
-	sceneFilter := &models.SceneFilterType{}
+	sceneFilter := j.sceneFilter()
 
 	updated := 0
 	more := true
@@ -99,7 +112,7 @@ func (j *cleanupTitlesJob) processScenes(ctx context.Context, progress *job.Prog
 func (j *cleanupTitlesJob) processImages(ctx context.Context, progress *job.Progress) int {
 	const batchSize = 1000
 	findFilter := models.BatchFindFilter(batchSize)
-	imageFilter := &models.ImageFilterType{}
+	imageFilter := j.imageFilter()
 
 	updated := 0
 	more := true
@@ -156,7 +169,7 @@ func (j *cleanupTitlesJob) getSceneCount(ctx context.Context) (int, error) {
 	var count int
 	if err := r.WithReadTxn(ctx, func(ctx context.Context) error {
 		var err error
-		count, err = r.Scene.QueryCount(ctx, &models.SceneFilterType{}, nil)
+		count, err = r.Scene.QueryCount(ctx, j.sceneFilter(), nil)
 		return err
 	}); err != nil {
 		return 0, err
@@ -170,7 +183,7 @@ func (j *cleanupTitlesJob) getImageCount(ctx context.Context) (int, error) {
 	var count int
 	if err := r.WithReadTxn(ctx, func(ctx context.Context) error {
 		var err error
-		count, err = r.Image.QueryCount(ctx, &models.ImageFilterType{}, nil)
+		count, err = r.Image.QueryCount(ctx, j.imageFilter(), nil)
 		return err
 	}); err != nil {
 		return 0, err

@@ -2897,9 +2897,10 @@ export const mutateMetadataIdentify = (input: GQL.IdentifyMetadataInput) =>
     variables: { input },
   });
 
-export const mutateMetadataCleanUpTitles = () =>
+export const mutateMetadataCleanUpTitles = (paths?: string[]) =>
   client.mutate<GQL.MetadataCleanUpTitlesMutation>({
     mutation: GQL.MetadataCleanUpTitlesDocument,
+    variables: { paths },
   });
 
 export const mutateMetadataAutoTag = (input: GQL.AutoTagMetadataInput) =>

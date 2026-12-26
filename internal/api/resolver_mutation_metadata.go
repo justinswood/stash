@@ -87,8 +87,8 @@ func (r *mutationResolver) MetadataAutoTag(ctx context.Context, input manager.Au
 	return strconv.Itoa(jobID), nil
 }
 
-func (r *mutationResolver) MetadataCleanUpTitles(ctx context.Context) (string, error) {
-	jobID := manager.GetInstance().CleanupSceneTitles(ctx)
+func (r *mutationResolver) MetadataCleanUpTitles(ctx context.Context, paths []string) (string, error) {
+	jobID := manager.GetInstance().CleanupSceneTitles(ctx, paths)
 	return strconv.Itoa(jobID), nil
 }
 
