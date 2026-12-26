@@ -25,6 +25,8 @@ type Manager struct {
 
 	subscriptions       []*ManagerSubscription
 	updateThrottleLimit time.Duration
+
+	contextFunc func(context.Context) context.Context
 }
 
 // NewManager initialises and returns a new Manager.
@@ -39,6 +41,16 @@ func NewManager() *Manager {
 	go ret.dispatcher()
 
 	return ret
+}
+
+// SetContextFunc sets a function applied to the context of every job before it
+// runs. Jobs inherit the values of the context that queued them; this is where
+// values that should only apply to the request can be removed.
+func (m *Manager) SetContextFunc(f func(context.Context) context.Context) {
+	m.mutex.Lock()
+	defer m.mutex.Unlock()
+
+	m.contextFunc = f
 }
 
 // Stop is used to stop the dispatcher thread. Once Stop is called, no
@@ -177,6 +189,10 @@ func (m *Manager) dispatch(ctx context.Context, j *Job) (done chan struct{}) {
 	t := time.Now()
 	j.StartTime = &t
 	j.Status = StatusRunning
+
+	if m.contextFunc != nil {
+		ctx = m.contextFunc(ctx)
+	}
 
 	// create a cancellable context for the job that is not canceled by the outer context
 	ctx, cancelFunc := context.WithCancel(context.WithoutCancel(ctx))

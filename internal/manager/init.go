@@ -21,6 +21,7 @@ import (
 	"github.com/stashapp/stash/pkg/image"
 	"github.com/stashapp/stash/pkg/job"
 	"github.com/stashapp/stash/pkg/logger"
+	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/models/paths"
 	"github.com/stashapp/stash/pkg/plugin"
 	"github.com/stashapp/stash/pkg/scene"
@@ -154,6 +155,14 @@ func formatDuration(t time.Duration) string {
 
 func initJobManager(cfg *config.Config) *job.Manager {
 	ret := job.NewManager()
+
+	// Jobs work on the whole library, so they must not inherit the content
+	// restrictions of the account that queued them. The history user is kept on
+	// purpose: import and export read and write ratings and favourites as that
+	// account.
+	ret.SetContextFunc(func(ctx context.Context) context.Context {
+		return sqlite.WithContentRestrictions(ctx, models.ContentRestrictions{})
+	})
 
 	// desktop notifications
 	ctx := context.Background()
